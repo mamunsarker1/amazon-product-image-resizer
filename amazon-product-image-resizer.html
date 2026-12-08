@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="Free Amazon product image resizer: turn product photos into 2000×2000 px JPGs on a pure white background (RGB 255, 255, 255) for Amazon, eBay and Shopify. No upload, no signup — runs 100% in your browser." />
+<link rel="icon" href="data:," />
+<title>Free Amazon Product Image Resizer — 2000×2000 White Background Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.25rem; }
+  body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+</style>
+<style>
+  :root{
+    --bg:#f2f6f3; --surface:#ffffff; --surface-2:#eaf2ec; --ink:#12211a; --muted:#52665b;
+    --line:#d7e3da; --green:#0c7a47; --green-dark:#075c35; --green-soft:#e2f2e8;
+    --amber:#f59e0b; --amber-ink:#7a4a00; --danger:#b3261e; --shadow:0 10px 30px rgba(10,60,38,.08);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1511; --surface:#152019; --surface-2:#1b2a20; --ink:#edf5ef; --muted:#a7bcae;
+      --line:#2a3d31; --green:#2fbf7d; --green-dark:#25a56a; --green-soft:#173325;
+      --amber:#f5b74a; --amber-ink:#ffd58a; --danger:#ff8a80; --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px 56px}
+  a{color:var(--green)}
+  /* ---------- brand bar ---------- */
+  .brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0 4px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.01em}
+  .brand .mark{width:34px;height:34px;border-radius:9px;background:var(--green-dark);color:#fff;
+    display:grid;place-items:center;flex:none}
+  .brand small{display:block;font-weight:600;color:var(--muted);font-size:.78rem;letter-spacing:.02em}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:var(--green-soft);color:var(--green-dark);
+    border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700}
+  @media (prefers-color-scheme: dark){ .pill{color:var(--green)} }
+  /* ---------- hero ---------- */
+  h1{font-size:clamp(1.75rem,4.6vw,2.7rem);line-height:1.12;letter-spacing:-.02em;margin:22px 0 12px;font-weight:900;max-width:20ch}
+  h1 .hl{color:var(--green)}
+  .intro{color:var(--muted);font-size:1.05rem;max-width:68ch;margin:0 0 16px}
+  .intro strong{color:var(--ink)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px;padding:0;list-style:none}
+  .chips li{background:var(--surface);border:1px solid var(--line);border-radius:999px;
+    padding:6px 13px;font-size:.86rem;font-weight:700;display:flex;gap:7px;align-items:center}
+  .chips svg{color:var(--green);flex:none}
+  /* ---------- tool card ---------- */
+  .tool{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px}
+  .dropzone{border:2px dashed var(--green);border-radius:var(--radius);background:var(--green-soft);
+    padding:34px 20px;text-align:center;cursor:pointer;transition:background .15s,border-color .15s;width:100%;
+    font:inherit;color:inherit;display:block}
+  .dropzone:hover,.dropzone:focus-visible{background:var(--surface-2);outline:none}
+  .dropzone.drag{background:var(--surface-2);border-color:var(--amber)}
+  .dropzone .dz-icon{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;background:var(--surface);
+    display:grid;place-items:center;color:var(--green);box-shadow:var(--shadow)}
+  .dropzone h2{margin:0 0 4px;font-size:1.2rem;font-weight:800}
+  .dropzone p{margin:0;color:var(--muted);font-size:.93rem}
+  .dz-actions{margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:11px;border:1px solid transparent;
+    padding:10px 18px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer;text-decoration:none;min-height:44px;
+    transition:filter .12s,background .12s}
+  .btn:hover{filter:brightness(1.06)}
+  .btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+  .btn-primary{background:var(--green);color:#fff}
+  .btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+  .btn-amber{background:var(--amber);color:#231600}
+  .btn[disabled]{opacity:.45;cursor:not-allowed;filter:none}
+  .privacy{display:flex;gap:9px;align-items:flex-start;margin:14px 2px 0;color:var(--muted);font-size:.9rem}
+  .privacy svg{color:var(--green);flex:none;margin-top:2px}
+  .privacy strong{color:var(--ink)}
+  /* controls */
+  .controls{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:end;margin-top:20px;
+    border-top:1px solid var(--line);padding-top:18px}
+  .ctl label{display:block;font-size:.82rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+  .segmented{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:3px}
+  .segmented button{border:0;background:transparent;font:inherit;font-weight:700;font-size:.92rem;color:var(--muted);
+    padding:8px 16px;border-radius:8px;cursor:pointer;min-height:38px}
+  .segmented button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 5px rgba(0,0,0,.14)}
+  .slider-ctl{flex:1 1 220px;max-width:340px}
+  .slider-row{display:flex;align-items:center;gap:12px}
+  input[type="range"]{flex:1;accent-color:var(--green);height:36px;cursor:pointer}
+  .slider-val{font-weight:800;font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+  .ctl-note{font-size:.85rem;color:var(--muted);margin-top:5px}
+  .controls .spacer{flex:1}
+  .status{font-size:.9rem;color:var(--muted);min-height:1.4em;margin-top:12px}
+  .status.err{color:var(--danger);font-weight:700}
+  /* workspace */
+  .workspace{display:none;margin-top:20px;gap:22px}
+  .workspace.on{display:grid;grid-template-columns:300px 1fr}
+  @media (max-width:760px){ .workspace.on{grid-template-columns:1fr} }
+  .queue-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .queue-head h3,.preview-head h3{margin:0;font-size:1rem;font-weight:800}
+  .link-btn{background:none;border:0;font:inherit;font-weight:700;color:var(--danger);cursor:pointer;padding:6px 4px;min-height:36px}
+  .queue{display:flex;flex-direction:column;gap:8px;max-height:520px;overflow:auto;padding-right:2px}
+  @media (max-width:760px){ .queue{flex-direction:row;flex-wrap:wrap;max-height:none} }
+  .qitem{display:flex;align-items:center;gap:11px;text-align:left;width:100%;background:var(--surface);
+    border:1.5px solid var(--line);border-radius:13px;padding:8px;cursor:pointer;font:inherit;color:inherit}
+  @media (max-width:760px){ .qitem{width:auto;flex:1 1 150px} }
+  .qitem[aria-current="true"]{border-color:var(--green);background:var(--green-soft)}
+  .qitem img{width:52px;height:52px;object-fit:cover;border-radius:9px;background:#fff;flex:none;border:1px solid var(--line)}
+  .qmeta{min-width:0;flex:1}
+  .qname{font-weight:700;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .qsub{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .icon-btn{width:38px;height:38px;flex:none;border-radius:10px;border:1px solid var(--line);
+    background:var(--surface);color:var(--green);display:grid;place-items:center;cursor:pointer}
+  .icon-btn:hover{background:var(--green-soft)}
+  .icon-btn.remove{color:var(--muted)}
+  .preview-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .out-info{font-size:.86rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ba{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .ba figure{margin:0}
+  .ba .frame{aspect-ratio:1/1;border:1px solid var(--line);border-radius:14px;overflow:hidden;
+    display:grid;place-items:center;background:
+      repeating-conic-gradient(var(--surface-2) 0% 25%, var(--surface) 0% 50%) 0 0/22px 22px}
+  .ba .frame.white{background:#fff}
+  .ba img,.ba canvas{width:100%;height:100%;object-fit:contain;display:block}
+  .ba figcaption{margin-top:7px;font-size:.86rem;font-weight:700;display:flex;justify-content:space-between;gap:8px}
+  .ba figcaption span{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums}
+  .preview-actions{margin-top:16px;display:flex;gap:10px;flex-wrap:wrap}
+  /* ---------- sections ---------- */
+  section.block{margin-top:44px}
+  section.block h2{font-size:1.45rem;font-weight:900;letter-spacing:-.01em;margin:0 0 6px}
+  section.block .sub{color:var(--muted);margin:0 0 18px;max-width:65ch}
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;padding:0;margin:0;list-style:none}
+  .rules li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:11px}
+  .rules svg{color:var(--green);flex:none;margin-top:2px}
+  .rules b{display:block;margin-bottom:2px}
+  .rules p{margin:0;color:var(--muted);font-size:.92rem}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:0;margin:0;list-style:none;counter-reset:step}
+  .steps li{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .steps .n{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-weight:900;
+    display:grid;place-items:center;margin-bottom:10px}
+  .steps b{display:block;margin-bottom:3px}
+  .steps p{margin:0;color:var(--muted);font-size:.93rem;margin:0}
+  details{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:4px 18px;margin-bottom:10px}
+  summary{font-weight:800;cursor:pointer;padding:12px 0;min-height:44px}
+  details p{color:var(--muted);margin:0 0 14px}
+  /* CTA */
+  .cta{margin-top:48px;background:var(--green-dark);color:#eafff2;border-radius:20px;padding:30px 28px;
+    display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .cta h2{margin:0 0 6px;font-size:1.5rem;font-weight:900;letter-spacing:-.01em;color:#fff;max-width:24ch}
+  .cta p{margin:0;color:#c9ecd8;max-width:52ch}
+  .cta p strong{color:#fff}
+  .cta-actions{display:flex;gap:10px;flex-wrap:wrap}
+  .btn-wa{background:#25d366;color:#06351b}
+  .btn-outline{background:transparent;border-color:rgba(255,255,255,.55);color:#fff}
+  footer{margin-top:40px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);
+    font-size:.9rem;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  footer a{font-weight:700;text-decoration:none}
+  @media (prefers-reduced-motion:reduce){ html{scroll-behavior:auto} *{transition:none!important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brandbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </span>
+      <span>Photo Lab Retouching<small>Free seller tools</small></span>
+    </div>
+    <span class="pill">Free forever · No signup</span>
+  </div>
+
+  <h1>Free Amazon Product Image Resizer — <span class="hl">2000×2000 White Background</span> Maker</h1>
+  <p class="intro">Resize any product image for Amazon in seconds. This free tool places your product photo on a
+    <strong>2000×2000 px pure white canvas (RGB 255, 255, 255)</strong> and exports a JPG — exactly the size and
+    white background Amazon's main image requirements ask for, big enough to unlock the
+    <strong>zoom feature</strong> on your listing. Works just as well for eBay, Shopify, Etsy and Walmart.
+    Note: the background already inside your photo stays as it is, so this works best with white-background
+    or cut-out product photos.</p>
+
+  <ul class="chips">
+    <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>2000×2000 px for zoom</li>
+    <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Pure white RGB 255, 255, 255</li>
+    <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Batch — many photos at once</li>
+    <li><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>No watermark</li>
+  </ul>
+
+  <!-- ================= TOOL ================= -->
+  <div class="tool" id="tool">
+    <button type="button" class="dropzone" id="dropzone" aria-label="Add product photos: click to browse, or drag and drop files here">
+      <span class="dz-icon" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+      </span>
+      <h2>Drop your product photos here</h2>
+      <p>or click to browse — JPG, PNG or WebP, as many as you like. You can also paste with Ctrl+V.</p>
+    </button>
+    <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+
+    <div class="dz-actions">
+      <button type="button" class="btn btn-ghost" id="sampleBtn">Try a sample photo</button>
+    </div>
+
+    <p class="privacy">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span><strong>Your images never leave your device.</strong> Everything runs 100% locally in your browser — no upload, no signup, free forever.</span>
+    </p>
+
+    <div class="controls">
+      <div class="ctl">
+        <label id="modeLabel">Fit mode</label>
+        <div class="segmented" role="group" aria-labelledby="modeLabel">
+          <button type="button" id="modeContain" aria-pressed="true">Fit whole product</button>
+          <button type="button" id="modeFill" aria-pressed="false">Fill / crop</button>
+        </div>
+        <div class="ctl-note" id="modeNote">Whole photo inside the square, white around it.</div>
+      </div>
+      <div class="ctl slider-ctl">
+        <label for="padding">White padding</label>
+        <div class="slider-row">
+          <input type="range" id="padding" min="0" max="20" step="1" value="7">
+          <span class="slider-val" id="paddingVal">7%</span>
+        </div>
+        <div class="ctl-note" id="fillNote">Product fills about 86% of the frame (Amazon wants 85%+).</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="ctl">
+        <label>Output</label>
+        <div style="font-weight:800">2000×2000 JPG</div>
+        <div class="ctl-note">Quality 92% · pure white background</div>
+      </div>
+    </div>
+
+    <div class="workspace" id="workspace">
+      <div>
+        <div class="queue-head">
+          <h3 id="queueTitle">Your photos</h3>
+          <button type="button" class="link-btn" id="clearBtn">Clear all</button>
+        </div>
+        <div class="queue" id="queue"></div>
+      </div>
+      <div>
+        <div class="preview-head">
+          <h3>Before / after</h3>
+          <span class="out-info" id="outInfo"></span>
+        </div>
+        <div class="ba">
+          <figure>
+            <div class="frame"><img id="beforeImg" alt="Original product photo before resizing"></div>
+            <figcaption>Original <span id="beforeSize"></span></figcaption>
+          </figure>
+          <figure>
+            <div class="frame white"><canvas id="afterCanvas" width="2000" height="2000" aria-label="Resized 2000 by 2000 product image on pure white background"></canvas></div>
+            <figcaption>Amazon-ready <span>2000×2000</span></figcaption>
+          </figure>
+        </div>
+        <div class="preview-actions">
+          <button type="button" class="btn btn-primary" id="downloadOne">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            Download this image
+          </button>
+          <button type="button" class="btn btn-amber" id="downloadAll">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+            <span id="downloadAllLabel">Download all</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </div>
+
+  <!-- ================= RULES ================= -->
+  <section class="block" aria-labelledby="rulesH">
+    <h2 id="rulesH">Amazon main image rules — the short version</h2>
+    <p class="sub">Amazon can suppress a listing whose main image breaks these rules. This tool handles the size,
+      square shape and pure-white frame for you; the background inside your photo itself stays unchanged.</p>
+    <ul class="rules">
+      <li>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <div><b>At least 1000 px, ideally 2000 px</b><p>Images 1000 px or larger on the longest side enable Amazon's zoom. 2000×2000 keeps it sharp on every screen.</p></div>
+      </li>
+      <li>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <div><b>Pure white background</b><p>The main image background must be pure white — RGB 255, 255, 255. Not off-white, not grey.</p></div>
+      </li>
+      <li>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <div><b>Product fills 85% of the frame</b><p>The product should take up about 85% or more of the image. Use the padding slider to get close without touching the edges.</p></div>
+      </li>
+      <li>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <div><b>JPG format</b><p>Amazon accepts JPG, PNG, GIF and TIFF; JPG is the standard choice for product photos and keeps file size small.</p></div>
+      </li>
+      <li>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <div><b>No text, logos or watermarks</b><p>The main image must show only the product — no badges, borders, props or promotional text.</p></div>
+      </li>
+      <li>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+        <div><b>Square works best</b><p>A 1:1 image displays largest in search results and on the product page, on desktop and mobile alike.</p></div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- ================= HOW ================= -->
+  <section class="block" aria-labelledby="howH">
+    <h2 id="howH">How it works</h2>
+    <p class="sub">Three steps, no account, nothing to install.</p>
+    <ol class="steps">
+      <li><span class="n">1</span><b>Add your photos</b><p>Drag and drop product photos, click to browse, or paste from your clipboard. Add one or a whole batch.</p></li>
+      <li><span class="n">2</span><b>Check the preview</b><p>See the before/after instantly. Choose “Fit whole product” or “Fill / crop”, and adjust the white padding.</p></li>
+      <li><span class="n">3</span><b>Download &amp; upload</b><p>Download each 2000×2000 JPG — or all of them at once — and upload straight to Seller Central.</p></li>
+    </ol>
+  </section>
+
+  <!-- ================= FAQ ================= -->
+  <section class="block" aria-labelledby="faqH">
+    <h2 id="faqH">Common questions</h2>
+    <p class="sub"></p>
+    <details>
+      <summary>Does this remove the background from my photo?</summary>
+      <p>No — this tool resizes your photo onto a pure white 2000×2000 canvas. If your photo already has a white
+        or light background, the result is Amazon-ready. If the background is a room, table or coloured backdrop,
+        it needs professional background removal first (see the offer below — 2 free trial edits).</p>
+    </details>
+    <details>
+      <summary>What size should Amazon product images be?</summary>
+      <p>Amazon requires at least 500 px on the longest side, and 1000 px or more to enable zoom. 2000×2000 px
+        is the size most sellers use: sharp zoom, fast loading, and the largest display in search results.</p>
+    </details>
+    <details>
+      <summary>“Fit whole product” or “Fill / crop” — which should I use?</summary>
+      <p>Use <strong>Fit whole product</strong> for main images: nothing gets cut off and the white padding keeps
+        the product inside the frame. Use <strong>Fill / crop</strong> when your photo is already a tight product
+        shot and you want it to fill the whole square — the edges are centre-cropped.</p>
+    </details>
+    <details>
+      <summary>Are my photos uploaded anywhere?</summary>
+      <p>No. The resizing happens entirely in your browser using the Canvas API. Your images never leave your
+        device, which also makes the tool fast and free with no limits.</p>
+    </details>
+  </section>
+
+  <!-- ================= CTA ================= -->
+  <div class="cta">
+    <div>
+      <h2>Need the background removed professionally?</h2>
+      <p>Photo Lab Retouching does <strong>background removal, clipping path &amp; ghost mannequin from
+        $0.29/image</strong> — with <strong>2 FREE trial edits</strong> so you can judge the quality first.
+        5 years' experience, team of 10, fast turnaround for Amazon, eBay and Shopify sellers.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="btn btn-wa" href="https://wa.me/8801650044042" target="_blank" rel="noopener">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.47-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.14-.14.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.88.12.58-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35M12.05 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.26c0-5.45 4.44-9.88 9.9-9.88a9.82 9.82 0 0 1 6.99 2.9 9.82 9.82 0 0 1 2.9 7c0 5.45-4.45 9.87-9.9 9.87m8.42-18.3A11.8 11.8 0 0 0 12.04 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9 0-3.18-1.24-6.16-3.48-8.4"/></svg>
+        Get 2 free trial edits
+      </a>
+      <a class="btn btn-outline" href="https://photolabretouching.page.gd" target="_blank" rel="noopener">Visit our website</a>
+    </div>
+  </div>
+
+  <footer>
+    <span>Made by <a href="https://photolabretouching.page.gd" target="_blank" rel="noopener">Photo Lab Retouching</a> — background removal, clipping path &amp; ghost mannequin from $0.29/image.</span>
+    <span>Free tool · runs in your browser</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SIZE = 2000, QUALITY = 0.92;
+  var items = [];           // {id,name,url,img,w,h}
+  var selectedId = null;
+  var mode = "contain";     // contain | fill
+  var padding = 7;          // percent of frame, each side
+  var nextId = 1;
+  var sizeTimer = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var dropzone=$("dropzone"), fileInput=$("fileInput"), workspace=$("workspace"),
+      queue=$("queue"), queueTitle=$("queueTitle"), statusEl=$("status"),
+      beforeImg=$("beforeImg"), beforeSize=$("beforeSize"),
+      afterCanvas=$("afterCanvas"), outInfo=$("outInfo"),
+      paddingInput=$("padding"), paddingVal=$("paddingVal"), fillNote=$("fillNote"),
+      modeNote=$("modeNote"), downloadAllLabel=$("downloadAllLabel");
+
+  function setStatus(msg, isErr){
+    statusEl.textContent = msg || "";
+    statusEl.className = "status" + (isErr ? " err" : "");
+  }
+  function selected(){
+    for (var i=0;i<items.length;i++) if (items[i].id===selectedId) return items[i];
+    return items[0] || null;
+  }
+  function fmtKB(bytes){
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024*1024) return Math.round(bytes/1024) + " KB";
+    return (bytes/1048576).toFixed(1) + " MB";
+  }
+  function outName(name){
+    var base = name.replace(/\.[^.]+$/, "").replace(/[^\w\- ]+/g,"").trim().replace(/\s+/g,"-") || "product";
+    return base + "-amazon-2000.jpg";
+  }
+
+  /* ---------- core render: draw item onto a 2000x2000 white canvas ---------- */
+  function drawTo(canvas, item){
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";               // pure white RGB 255,255,255
+    ctx.fillRect(0,0,SIZE,SIZE);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    var pad = SIZE * padding / 100;
+    var avail = SIZE - pad*2;
+    if (mode === "fill"){
+      var side = Math.min(item.w, item.h);
+      var sx = (item.w - side)/2, sy = (item.h - side)/2;
+      ctx.drawImage(item.img, sx, sy, side, side, pad, pad, avail, avail);
+    } else {
+      var scale = Math.min(avail/item.w, avail/item.h);
+      var dw = item.w*scale, dh = item.h*scale;
+      ctx.drawImage(item.img, (SIZE-dw)/2, (SIZE-dh)/2, dw, dh);
+    }
+  }
+  function renderPreview(){
+    var item = selected();
+    if (!item) return;
+    beforeImg.src = item.url;
+    beforeImg.alt = "Original photo: " + item.name;
+    beforeSize.textContent = item.w + "×" + item.h;
+    drawTo(afterCanvas, item);
+    outInfo.textContent = outName(item.name) + " · calculating size…";
+    clearTimeout(sizeTimer);
+    sizeTimer = setTimeout(function(){
+      afterCanvas.toBlob(function(blob){
+        if (blob && selected() === item)
+          outInfo.textContent = outName(item.name) + " · JPG · approx. " + fmtKB(blob.size);
+      }, "image/jpeg", QUALITY);
+    }, 120);
+  }
+
+  /* ---------- queue UI ---------- */
+  function renderQueue(){
+    queue.innerHTML = "";
+    items.forEach(function(item){
+      var row = document.createElement("div");
+      row.className = "qitem";
+      row.setAttribute("role","button");
+      row.setAttribute("tabindex","0");
+      row.setAttribute("aria-current", item.id===selectedId ? "true" : "false");
+      row.setAttribute("aria-label", "Preview " + item.name);
+
+      var img = document.createElement("img");
+      img.src = item.url; img.alt = "";
+      var meta = document.createElement("div"); meta.className = "qmeta";
+      var nm = document.createElement("div"); nm.className = "qname"; nm.textContent = item.name; nm.title = item.name;
+      var sub = document.createElement("div"); sub.className = "qsub";
+      sub.textContent = item.w + "×" + item.h + " → 2000×2000";
+      meta.appendChild(nm); meta.appendChild(sub);
+
+      var dl = document.createElement("button");
+      dl.type = "button"; dl.className = "icon-btn";
+      dl.setAttribute("aria-label", "Download " + outName(item.name));
+      dl.innerHTML = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>';
+      dl.addEventListener("click", function(e){ e.stopPropagation(); downloadItem(item); });
+
+      var rm = document.createElement("button");
+      rm.type = "button"; rm.className = "icon-btn remove";
+      rm.setAttribute("aria-label", "Remove " + item.name);
+      rm.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>';
+      rm.addEventListener("click", function(e){ e.stopPropagation(); removeItem(item.id); });
+
+      row.appendChild(img); row.appendChild(meta); row.appendChild(dl); row.appendChild(rm);
+      row.addEventListener("click", function(){ selectItem(item.id); });
+      row.addEventListener("keydown", function(e){
+        if (e.key === "Enter" || e.key === " "){ e.preventDefault(); selectItem(item.id); }
+      });
+      queue.appendChild(row);
+    });
+    queueTitle.textContent = "Your photos (" + items.length + ")";
+    downloadAllLabel.textContent = items.length > 1 ? "Download all (" + items.length + ")" : "Download all";
+    workspace.classList.toggle("on", items.length > 0);
+  }
+  function selectItem(id){
+    selectedId = id;
+    renderQueue();
+    renderPreview();
+  }
+  function removeItem(id){
+    var idx = items.findIndex(function(i){ return i.id===id; });
+    if (idx < 0) return;
+    URL.revokeObjectURL(items[idx].url);
+    items.splice(idx,1);
+    if (selectedId === id) selectedId = items.length ? items[Math.min(idx, items.length-1)].id : null;
+    renderQueue();
+    if (items.length) renderPreview();
+    else setStatus("");
+  }
+
+  /* ---------- adding files ---------- */
+  function addFiles(fileList){
+    var files = Array.prototype.slice.call(fileList || []);
+    var okTypes = ["image/jpeg","image/png","image/webp"];
+    var rejected = 0, pending = 0, added = 0;
+    files.forEach(function(file){
+      if (okTypes.indexOf(file.type) === -1 && !/\.(jpe?g|png|webp)$/i.test(file.name)){ rejected++; return; }
+      pending++;
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        items.push({ id: nextId++, name: file.name, url: url, img: img,
+                     w: img.naturalWidth, h: img.naturalHeight });
+        added++; pending--;
+        if (selectedId === null) selectedId = items[items.length-1].id;
+        renderQueue(); renderPreview();
+        if (pending === 0) report();
+      };
+      img.onerror = function(){
+        URL.revokeObjectURL(url); rejected++; pending--;
+        if (pending === 0) report();
+      };
+      img.src = url;
+    });
+    function report(){
+      if (added && rejected) setStatus(added + " photo(s) added. " + rejected + " file(s) skipped — only JPG, PNG or WebP work.", true);
+      else if (added) setStatus(added + " photo(s) ready — check the preview, then download.");
+      else if (rejected) setStatus("That file type is not supported. Please add JPG, PNG or WebP images.", true);
+    }
+    if (!files.length) return;
+    if (pending === 0) report();
+  }
+
+  dropzone.addEventListener("click", function(){ fileInput.click(); });
+  fileInput.addEventListener("change", function(){
+    addFiles(fileInput.files);
+    fileInput.value = "";
+  });
+  ["dragenter","dragover"].forEach(function(ev){
+    dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.add("drag"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.remove("drag"); });
+  });
+  dropzone.addEventListener("drop", function(e){
+    if (e.dataTransfer) addFiles(e.dataTransfer.files);
+  });
+  document.addEventListener("paste", function(e){
+    var files = [];
+    if (e.clipboardData) {
+      Array.prototype.forEach.call(e.clipboardData.items || [], function(it){
+        if (it.kind === "file") { var f = it.getAsFile(); if (f) files.push(f); }
+      });
+    }
+    if (files.length) addFiles(files);
+  });
+
+  /* ---------- sample photo (drawn locally so anyone can test instantly) ---------- */
+  $("sampleBtn").addEventListener("click", function(){
+    var c = document.createElement("canvas"); c.width = 1200; c.height = 900;
+    var x = c.getContext("2d");
+    var g = x.createLinearGradient(0,0,0,900);
+    g.addColorStop(0,"#dfe9ec"); g.addColorStop(1,"#b9cdd4");
+    x.fillStyle = g; x.fillRect(0,0,1200,900);
+    x.fillStyle = "rgba(30,60,70,.18)";
+    x.beginPath(); x.ellipse(600,745,300,42,0,0,Math.PI*2); x.fill();
+    // mug handle
+    x.strokeStyle = "#0e7a6d"; x.lineWidth = 52; x.lineCap = "round";
+    x.beginPath(); x.arc(845,470,118,-Math.PI*0.42,Math.PI*0.42); x.stroke();
+    // mug body
+    var body = x.createLinearGradient(360,0,820,0);
+    body.addColorStop(0,"#14a08c"); body.addColorStop(.55,"#0e7a6d"); body.addColorStop(1,"#0a5c52");
+    x.fillStyle = body;
+    x.beginPath();
+    x.moveTo(385,255); x.lineTo(795,255); x.lineTo(770,700);
+    x.quadraticCurveTo(765,745,715,745); x.lineTo(465,745);
+    x.quadraticCurveTo(415,745,410,700); x.closePath(); x.fill();
+    // coffee surface
+    x.fillStyle = "#3b2417";
+    x.beginPath(); x.ellipse(590,255,205,34,0,0,Math.PI*2); x.fill();
+    x.fillStyle = "rgba(255,255,255,.16)";
+    x.beginPath(); x.ellipse(520,248,90,13,-0.06,0,Math.PI*2); x.fill();
+    // highlight stripe
+    x.fillStyle = "rgba(255,255,255,.20)";
+    x.beginPath();
+    x.moveTo(455,300); x.lineTo(520,300); x.lineTo(500,700); x.lineTo(450,700);
+    x.closePath(); x.fill();
+    c.toBlob(function(blob){
+      if (!blob) return;
+      addFiles([new File([blob], "sample-mug.jpg", { type: "image/jpeg" })]);
+    }, "image/jpeg", 0.92);
+  });
+
+  /* ---------- settings ---------- */
+  function setMode(m){
+    mode = m;
+    $("modeContain").setAttribute("aria-pressed", m==="contain" ? "true" : "false");
+    $("modeFill").setAttribute("aria-pressed", m==="fill" ? "true" : "false");
+    modeNote.textContent = m==="fill"
+      ? "Centre-crops to fill the square — edges may be cut off."
+      : "Whole photo inside the square, white around it.";
+    renderPreview();
+  }
+  $("modeContain").addEventListener("click", function(){ setMode("contain"); });
+  $("modeFill").addEventListener("click", function(){ setMode("fill"); });
+
+  paddingInput.addEventListener("input", function(){
+    padding = parseInt(paddingInput.value, 10) || 0;
+    paddingVal.textContent = padding + "%";
+    fillNote.textContent = "Product fills about " + (100 - padding*2) + "% of the frame (Amazon wants 85%+).";
+    renderPreview();
+  });
+
+  /* ---------- downloads ---------- */
+  function downloadItem(item){
+    return new Promise(function(resolve){
+      var canvas = document.createElement("canvas");
+      canvas.width = SIZE; canvas.height = SIZE;
+      drawTo(canvas, item);
+      canvas.toBlob(function(blob){
+        if (!blob){ resolve(false); return; }
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = outName(item.name);
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+        resolve(true);
+      }, "image/jpeg", QUALITY);
+    });
+  }
+  $("downloadOne").addEventListener("click", function(){
+    var item = selected();
+    if (!item) return;
+    downloadItem(item).then(function(ok){
+      setStatus(ok ? "Downloaded " + outName(item.name) + " (2000×2000 JPG)." : "Download failed — please try again.", !ok);
+    });
+  });
+  $("downloadAll").addEventListener("click", function(){
+    if (!items.length) return;
+    var btn = $("downloadAll");
+    btn.disabled = true;
+    var list = items.slice(), i = 0;
+    function next(){
+      if (i >= list.length){
+        btn.disabled = false;
+        setStatus("All " + list.length + " image(s) downloaded — ready to upload to Amazon.");
+        return;
+      }
+      setStatus("Downloading " + (i+1) + " of " + list.length + "…");
+      downloadItem(list[i]).then(function(){
+        i++;
+        setTimeout(next, 450);   // small gap so browsers allow multiple downloads
+      });
+    }
+    next();
+  });
+  $("clearBtn").addEventListener("click", function(){
+    items.forEach(function(i){ URL.revokeObjectURL(i.url); });
+    items = []; selectedId = null;
+    renderQueue();
+    setStatus("");
+  });
+})();
+</script>
+</body>
+</html>
